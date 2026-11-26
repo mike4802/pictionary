@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Enter PIN — Pictionary{% endblock %}
+
+{% block content %}
+<section class="card login-card">
+  <div class="login-emoji" aria-hidden="true">🔒</div>
+  <h1 class="login-title">Enter Game PIN</h1>
+  <p class="muted">Ask the game host for the PIN to join.</p>
+
+  {% if error %}
+    <div class="flash flash-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('login') }}" class="stack-md">
+    <input
+      type="password"
+      name="pin"
+      class="input input-pin"
+      placeholder="PIN"
+      inputmode="numeric"
+      autocomplete="off"
+      autofocus
+      required
+    >
+    <button type="submit" class="btn btn-primary btn-lg btn-block">Unlock</button>
+  </form>
+</section>
+{% endblock %}

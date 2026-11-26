@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Words — Pictionary{% endblock %}
+
+{% block content %}
+<!-- Word Pool Summary -->
+<section class="card">
+  <div class="section-header">
+    <h2>Word Pool</h2>
+    <form
+      method="post"
+      action="{{ url_for('words_reset_used') }}"
+      onsubmit="return confirm('Mark all words as unused for a new game?');"
+    >
+      <button type="submit" class="btn btn-secondary btn-sm">Reset Used Words</button>
+    </form>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-num">{{ state.stats.unused }}</div>
+      <div class="stat-label">Unused</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">{{ state.stats.used }}</div>
+      <div class="stat-label">Used</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">{{ state.stats.total }}</div>
+      <div class="stat-label">Total</div>
+    </div>
+  </div>
+
+  {% if state.categories %}
+  <div class="category-summary">
+    {% for cat in state.categories %}
+      <span class="badge badge-{{ cat.name|lower }}">{{ cat.name }}: {{ cat.unused }}/{{ cat.total }}</span>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+<!-- Upload or Paste Words -->
+<section class="card">
+  <h2>Upload or Paste Words</h2>
+  <p class="muted small">
+    Upload a <code>.txt</code> (one word per line) or <code>.csv</code> (<code>word,category</code> like <code>Elephant,Easy</code>), or paste words directly below.
+  </p>
+
+  <form method="post" action="{{ url_for('words_upload') }}" enctype="multipart/form-data" class="stack-md">
+    <div class="field">
+      <label class="label" for="file">Upload .txt or .csv file</label>
+      <input type="file" id="file" name="file" accept=".txt,.csv,text/plain,text/csv" class="input-file">
+    </div>
+
+    <div class="field">
+      <label class="label" for="pasted_words">Or paste words (one per line, or word,category)</label>
+      <textarea
+        id="pasted_words"
+        name="pasted_words"
+        rows="4"
+        class="input textarea"
+        placeholder="Snowman,Easy&#10;Volcano,Medium&#10;Time Travel,Hard"
+      ></textarea>
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label class="label" for="default_category">Default Difficulty</label>
+        <select id="default_category" name="default_category" class="input">
+          <option value="Easy">Easy</option>
+          <option value="Medium" selected>Medium</option>
+          <option value="Hard">Hard</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="label" for="mode">Import Mode</label>
+        <select id="mode" name="mode" class="input">
+          <option value="append" selected>Add to existing list</option>
+          <option value="replace">Replace entire list</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg btn-block">Import Words</button>
+  </form>
+</section>
+
+<!-- Starter List & Spoiler-Safe Preview -->
+<section class="card stack-md">
+  <div class="section-header">
+    <h2>Starter Word List</h2>
+    <form
+      method="post"
+      action="{{ url_for('words_restore_starter') }}"
+      onsubmit="return confirm('Add built-in starter words to your list?');"
+    >
+      <input type="hidden" name="mode" value="append">
+      <button type="submit" class="btn btn-outline btn-sm">Add Starter Words</button>
+    </form>
+  </div>
+
+  <details class="spoiler-box">
+    <summary class="spoiler-summary">Show Word List ({{ all_words|length }} words — spoilers!)</summary>
+    {% if all_words %}
+    <ul class="word-list-preview">
+      {% for w in all_words %}
+      <li class="word-list-item {% if w.used %}is-used{% endif %}">
+        <span>{{ w.text }}</span>
+        <span class="word-item-right">
+          <span class="badge badge-{{ w.category|lower }}">{{ w.category }}</span>
+          {% if w.used %}<span class="used-tag">Used</span>{% endif %}
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted small">No words loaded yet.</p>
+    {% endif %}
+  </details>
+</section>
+{% endblock %}

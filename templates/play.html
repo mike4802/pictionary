@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Play — Pictionary{% endblock %}
+
+{% block content %}
+<!-- Current Turn Banner -->
+<section class="card turn-card">
+  <div class="turn-row">
+    <div>
+      <div class="eyebrow">Up to Draw</div>
+      <div class="turn-team-name" id="current-team-name">
+        {% if state.current_team %}
+          {{ state.current_team.name }}
+        {% else %}
+          No teams yet
+        {% endif %}
+      </div>
+    </div>
+    {% if state.teams|length > 1 %}
+    <button type="button" class="btn btn-secondary" id="btn-next-team">
+      Next Team &rarr;
+    </button>
+    {% elif state.teams|length == 0 %}
+    <a href="{{ url_for('teams_page') }}" class="btn btn-primary">Add Teams</a>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Difficulty / Category Filter -->
+<section class="category-bar" id="category-bar" aria-label="Word difficulty filter">
+  <button
+    type="button"
+    class="pill {% if state.selected_category == 'All' %}active{% endif %}"
+    data-category="All"
+  >
+    All <span class="pill-count" data-count-for="All">{{ state.stats.unused }}</span>
+  </button>
+  {% for cat in state.categories %}
+  <button
+    type="button"
+    class="pill {% if state.selected_category == cat.name %}active{% endif %}"
+    data-category="{{ cat.name }}"
+  >
+    {{ cat.name }} <span class="pill-count" data-count-for="{{ cat.name }}">{{ cat.unused }}</span>
+  </button>
+  {% endfor %}
+</section>
+
+<!-- Secret Word Card -->
+<section class="card word-section">
+  <div
+    class="word-card {% if state.current_word %}has-word is-hidden{% else %}no-word{% endif %}"
+    id="word-card"
+    role="button"
+    tabindex="0"
+    aria-label="Toggle secret word visibility"
+    data-word="{{ state.current_word.text if state.current_word else '' }}"
+    data-category="{{ state.current_word.category if state.current_word else '' }}"
+  >
+    <div class="word-badge-wrap">
+      <span class="badge" id="word-category-badge" {% if not state.current_word %}hidden{% endif %}>
+        {{ state.current_word.category if state.current_word else '' }}
+      </span>
+    </div>
+
+    <div class="word-display" id="word-display">
+      {% if state.current_word %}
+        Tap to Reveal Word
+      {% else %}
+        Ready to Draw?
+      {% endif %}
+    </div>
+
+    <div class="word-hint" id="word-hint">
+      {% if state.current_word %}
+        Keep hidden while passing the phone
+      {% else %}
+        Tap "Draw Word" below to get a random word
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="word-actions">
+    <button type="button" class="btn btn-primary btn-lg" id="btn-draw-word">
+      Draw Word
+    </button>
+    <button
+      type="button"
+      class="btn btn-outline btn-lg"
+      id="btn-skip-word"
+      {% if not state.current_word %}disabled{% endif %}
+    >
+      Skip Word
+    </button>
+  </div>
+
+  <div class="word-meta">
+    <span id="remaining-label">
+      {{ state.remaining_in_category }} unused word{% if state.remaining_in_category != 1 %}s{% endif %} left
+      {% if state.selected_category != 'All' %}in {{ state.selected_category }}{% endif %}
+    </span>
+    <form method="post" action="{{ url_for('words_reset_used') }}" class="inline-form" id="reset-used-inline" {% if state.remaining_in_category > 0 %}hidden{% endif %}>
+      <input type="hidden" name="next" value="{{ url_for('play') }}">
+      <button type="submit" class="btn-link">Reshuffle Words</button>
+    </form>
+  </div>
+</section>
+
+<!-- Scoreboard -->
+<section class="card score-section">
+  <div class="section-header">
+    <h2>Scoreboard</h2>
+    <div class="header-actions">
+      <button type="button" class="btn btn-danger-soft btn-sm" id="btn-reset-scores">
+        Reset
+      </button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-new-game" title="Reset scores and reshuffle all words">
+        New Game
+      </button>
+    </div>
+  </div>
+
+  {% if state.teams %}
+  <div class="score-list" id="score-list">
+    {% for team in state.teams %}
+    <div
+      class="score-row {% if state.current_team and state.current_team.id == team.id %}is-current{% endif %}"
+      data-team-id="{{ team.id }}"
+    >
+      <button
+        type="button"
+        class="team-select-btn"
+        data-select-team="{{ team.id }}"
+        title="Set as active team"
+      >
+        <span class="turn-dot" aria-hidden="true"></span>
+        <span class="team-name">{{ team.name }}</span>
+      </button>
+
+      <div class="score-controls">
+        <button
+          type="button"
+          class="btn-score btn-minus"
+          data-team-id="{{ team.id }}"
+          data-delta="-1"
+          aria-label="Subtract point from {{ team.name }}"
+        >&minus;</button>
+
+        <span class="score-value" id="score-{{ team.id }}">{{ team.score }}</span>
+
+        <button
+          type="button"
+          class="btn-score btn-plus"
+          data-team-id="{{ team.id }}"
+          data-delta="1"
+          aria-label="Add point to {{ team.name }}"
+        >+</button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">No teams yet. <a href="{{ url_for('teams_page') }}">Add a team</a> to start keeping score.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Teams — Pictionary{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h2>Add a Team</h2>
+  <form method="post" action="{{ url_for('teams_add') }}" class="add-team-form">
+    <input
+      type="text"
+      name="name"
+      class="input"
+      placeholder="e.g. Blue Team or Kids"
+      maxlength="40"
+      required
+    >
+    <button type="submit" class="btn btn-primary">Add Team</button>
+  </form>
+</section>
+
+<section class="card">
+  <div class="section-header">
+    <h2>Teams ({{ state.teams|length }})</h2>
+    {% if state.teams %}
+    <button type="button" class="btn btn-danger-soft btn-sm" id="btn-reset-scores">
+      Reset Scores
+    </button>
+    {% endif %}
+  </div>
+
+  {% if state.teams %}
+  <ul class="team-manage-list">
+    {% for team in state.teams %}
+    <li class="team-manage-row">
+      <form
+        method="post"
+        action="{{ url_for('teams_rename', team_id=team.id) }}"
+        class="rename-team-form"
+      >
+        <input
+          type="text"
+          name="name"
+          class="input input-sm"
+          value="{{ team.name }}"
+          maxlength="40"
+          aria-label="Rename {{ team.name }}"
+          required
+        >
+        <button type="submit" class="btn btn-secondary btn-sm">Save</button>
+      </form>
+      <div class="team-manage-footer">
+        <span class="muted small">Score: <span id="score-{{ team.id }}">{{ team.score }}</span></span>
+        <form
+          method="post"
+          action="{{ url_for('teams_delete', team_id=team.id) }}"
+          onsubmit="return confirm('Remove {{ team.name|e }}?');"
+        >
+          <button type="submit" class="btn btn-danger-soft btn-sm">Remove</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No teams yet. Add at least one team above!</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-theme="tokyo-night">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#16161e" id="meta-theme-color">
+  <title>{% block title %}Pictionary{% endblock %}</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("pictionary-theme");
+        if (saved === "light" || saved === "tokyo-night") {
+          document.documentElement.setAttribute("data-theme", saved);
+          var meta = document.getElementById("meta-theme-color");
+          if (meta) meta.setAttribute("content", saved === "light" ? "#4f46e5" : "#16161e");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="{{ url_for('play') }}" class="brand">
+        <span class="brand-icon" aria-hidden="true">🎨</span>
+        <span>Pictionary</span>
+      </a>
+      <div class="topbar-actions">
+        <button type="button" class="btn-ghost btn-sm" id="btn-theme-toggle" title="Switch theme" aria-label="Switch color theme">
+          🌙
+        </button>
+        {% if pin_enabled and session.get('authenticated') %}
+        <form method="post" action="{{ url_for('logout') }}" class="inline-form">
+          <button type="submit" class="btn-ghost btn-sm" title="Lock app">Lock</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if active_tab %}
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <a href="{{ url_for('play') }}" class="nav-item {% if active_tab == 'play' %}active{% endif %}">
+      <span class="nav-icon" aria-hidden="true">✏️</span>
+      <span>Play</span>
+    </a>
+    <a href="{{ url_for('teams_page') }}" class="nav-item {% if active_tab == 'teams' %}active{% endif %}">
+      <span class="nav-icon" aria-hidden="true">👥</span>
+      <span>Teams</span>
+    </a>
+    <a href="{{ url_for('words_page') }}" class="nav-item {% if active_tab == 'words' %}active{% endif %}">
+      <span class="nav-icon" aria-hidden="true">📝</span>
+      <span>Words</span>
+    </a>
+  </nav>
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
