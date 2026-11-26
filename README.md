@@ -1,6 +1,6 @@
 # Pictionary Web App
 
-A clean, mobile-first Pictionary web app built with **Python (Flask)** and **SQLite**, packaged for **Docker** (container port `80` mapped to host port `5000` on EC2).
+A clean, mobile-first Pictionary web app built with **Python (Flask)** and **SQLite**, packaged for **Docker** (container port `80` mapped to host port `5000` on EC2).  Created and steered with Gemini Neon.
 
 ## Features
 - **Mobile-first UI** designed for phones and iPads with large touch targets for all ages.
