@@ -11,6 +11,15 @@ A clean, mobile-first Pictionary web app built with **Python (Flask)** and **SQL
 - **Simple PIN Access**: protects the app when hosted on the internet (`APP_PIN`).
 - **Persistent Storage**: SQLite database stored in `./data` so words and scores survive container restarts.
 
+
+## TLDR Quickstart
+```bash
+git clone  https://github.com/mike4802/pictionary.git
+cd pictionary
+cp .env.example .env && nano .env   # set your APP_PIN
+docker compose up -d --build
+```
+
 ## Quick Start with Docker Compose (Recommended for EC2)
 
 1. Copy the example environment file and set your PIN:
