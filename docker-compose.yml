@@ -1,0 +1,13 @@
+services:
+  pictionary:
+    build: .
+    container_name: pictionary-app
+    ports:
+      - "5001:80"
+    environment:
+      - APP_PIN=${APP_PIN:-1234}
+      - SECRET_KEY=${SECRET_KEY:-}
+      - DB_PATH=/app/data/pictionary.db
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
